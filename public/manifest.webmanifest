@@ -1,0 +1,31 @@
+{
+  "name": "Periodic Visualizer",
+  "short_name": "Periodic",
+  "description": "Periodic Visualizer is an interactive 3D periodic table. You can explore all 118 elements and look at their atoms, electrons, nuclei and light spectra.",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#b3bcb1",
+  "theme_color": "#b3bcb1",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
