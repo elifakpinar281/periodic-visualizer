@@ -2,6 +2,7 @@ import { BoxGeometry, BufferGeometry, Euler, Float32BufferAttribute, Matrix4, Oc
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Form } from '../data/looks';
+import { quality } from './quality';
 
 
 export const FLOOR_Y = -0.85;
@@ -83,7 +84,7 @@ function createNugget(seed: number, isFlat: boolean): BufferGeometry {
   const random = createRandom(seed);
   const noise = new SimplexNoise({ random });
   const stretch = new Vector3(1.15 + random() * 0.2, isFlat ? 0.6 : 0.72 + random() * 0.15, 0.85 + random() * 0.15);
-  return createBall(110, (d) => {
+  return createBall(Math.round(110 * quality.shapeDetail), (d) => {
     const lumps = noise.noise3d(d.x * 1.3, d.y * 1.3, d.z * 1.3) * 0.22 + noise.noise3d(d.x * 3, d.y * 3, d.z * 3) * 0.09;
     const folds = (1 - Math.abs(noise.noise3d(d.x * 4.5 + 9, d.y * 4.5, d.z * 4.5))) ** 4 * -0.06;
     const small = noise.noise3d(d.x * 11, d.y * 11, d.z * 9) * 0.01;
@@ -108,7 +109,7 @@ function createChunk(seed: number, isBlock: boolean): BufferGeometry {
       planes.push({ normal: new Vector3(Math.cos(angle) * radius, y + (random() - 0.5) * 0.3, Math.sin(angle) * radius).normalize(), distance: 0.66 + random() * 0.3 });
     }
   }
-  const ball = createBall(120, (d) => {
+  const ball = createBall(Math.round(120 * quality.shapeDetail), (d) => {
     const radius = getPolyhedronRadius(planes, d, isBlock ? 60 : 90);
     const p = d.clone().multiplyScalar(radius);
     const wear = noise.noise3d(p.x * 3, p.y * 3, p.z * 3) * 0.02 + noise.noise3d(p.x * 9, p.y * 9, p.z * 9) * 0.008;

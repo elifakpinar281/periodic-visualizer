@@ -13,6 +13,7 @@ import type { ChemicalElement } from '../types';
 import { setCursorLabel } from '../ui/cursorLabel';
 import { getTilePosition } from './layout';
 import { approach, pointer } from './pointer';
+import { tableShadows } from './quality';
 import { Room, WALL_Z } from './Room';
 import { SurfaceMaterial } from './surfaceMaterial';
 import { Wordmark } from './Wordmark';
@@ -75,7 +76,7 @@ function Tile({ element }: { element: ChemicalElement }) {
 
   const material = useMemo(() => {
     if (isSolid) {
-      const made = new SurfaceMaterial(look, 0.55);
+      const made = new SurfaceMaterial(look, 0.55, true);
       if (look.holder === 'puddle') {
         made.uniforms.uBump.value = 0.12;
         made.uniforms.uRoughness.value = 0.5;
@@ -98,8 +99,12 @@ function Tile({ element }: { element: ChemicalElement }) {
     }
     const speed = 7 - (element.column + element.row) * 0.17;
     const height = isDimmed ? 0.35 : 1 + paintHeight * 5.5;
+    const place = isHovered || isPointedAt ? 0.32 : 0;
+    if (Math.abs(group.scale.z - height) > 0.003 || Math.abs(group.position.z - place) > 0.003) {
+      tableShadows.isOutdated = true;
+    }
     group.scale.z = approach(group.scale.z, height, speed, delta);
-    group.position.z = approach(group.position.z, isHovered || isPointedAt ? 0.32 : 0, 10, delta);
+    group.position.z = approach(group.position.z, place, 10, delta);
     if (labelRef.current) {
       labelRef.current.position.z = (DEPTH / 2) * group.scale.z + group.position.z + (group.scale.z - 1) * (DEPTH / 2) + 0.006;
     }

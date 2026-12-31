@@ -31,7 +31,7 @@ export class Sunlight {
   }
 
   draw(time: number) {
-    if (time - this.lastDraw < 0.05 && this.lastDraw >= 0) {
+    if (time - this.lastDraw < 0.1 && this.lastDraw >= 0) {
       return;
     }
     this.lastDraw = time;

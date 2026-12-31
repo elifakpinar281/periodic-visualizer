@@ -7,6 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { curtain } from './pointer';
+import { quality } from './quality';
 
 const lensShader = {
   uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uCurtain: { value: 1 } },
@@ -38,28 +39,31 @@ const lensShader = {
 export function Effects() {
   const { gl, scene, camera, size } = useThree();
 
-  const { composer, lens } = useMemo(() => {
-    const target = new WebGLRenderTarget(size.width, size.height, { type: HalfFloatType, samples: 4 });
+  const { composer, bloom, lens } = useMemo(() => {
+    const target = new WebGLRenderTarget(size.width, size.height, { type: HalfFloatType, samples: quality.edgeSamples });
     const newComposer = new EffectComposer(gl, target);
     newComposer.addPass(new RenderPass(scene, camera));
-    newComposer.addPass(new UnrealBloomPass(new Vector2(size.width / 2, size.height / 2), 0.2, 0.5, 2.4));
+    const newBloom = new UnrealBloomPass(new Vector2(size.width / 2, size.height / 2), 0.2, 0.5, 2.4);
+    newComposer.addPass(newBloom);
     newComposer.addPass(new OutputPass());
     const newLens = new ShaderPass(lensShader);
     newComposer.addPass(newLens);
-    return { composer: newComposer, lens: newLens };
+    return { composer: newComposer, bloom: newBloom, lens: newLens };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gl, scene, camera]);
 
   useEffect(() => {
     composer.setPixelRatio(gl.getPixelRatio());
     composer.setSize(size.width, size.height);
-  }, [composer, gl, size]);
+    bloom.setSize((size.width * gl.getPixelRatio()) / 2, (size.height * gl.getPixelRatio()) / 2);
+  }, [composer, bloom, gl, size]);
 
   useEffect(() => () => composer.dispose(), [composer]);
 
   useFrame((state, delta) => {
     if (composer.renderer.getPixelRatio() !== state.gl.getPixelRatio()) {
       composer.setPixelRatio(state.gl.getPixelRatio());
+      bloom.setSize((size.width * state.gl.getPixelRatio()) / 2, (size.height * state.gl.getPixelRatio()) / 2);
     }
     lens.uniforms.uTime.value = state.clock.elapsedTime % 10;
     lens.uniforms.uCurtain.value = curtain.value;

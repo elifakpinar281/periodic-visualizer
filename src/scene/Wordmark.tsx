@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { ExtrudeGeometry, Group, MeshStandardMaterial } from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import wordmark from '../data/wordmark.json';
+import { tableShadows } from './quality';
 
 const SIZE = 1.42;
 const LINE = 1.36;
@@ -30,7 +31,13 @@ export function Wordmark({ wallZ }: { wallZ: number }) {
   }, []);
 
   useFrame((_state, delta) => {
+    if (timeRef.current > 100) {
+      return;
+    }
     timeRef.current += Math.min(delta, 0.5);
+    if (timeRef.current < 6) {
+      tableShadows.isOutdated = true;
+    }
     groupRef.current?.children.forEach((letter, index) => {
       const time = Math.min(Math.max((timeRef.current - 2.5 - index * 0.055) / 0.5, 0), 1);
       const left = Math.pow(1 - time, 3);

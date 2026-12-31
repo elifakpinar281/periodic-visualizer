@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTexture } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { DoubleSide, LatheGeometry, MeshPhysicalMaterial, Object3D, RepeatWrapping, Vector2 } from 'three';
+import { DirectionalLight, DoubleSide, LatheGeometry, MeshPhysicalMaterial, Object3D, RepeatWrapping, SpotLight, Vector2 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { quality, tableShadows } from './quality';
 import { Sunlight } from './sunlight';
 
 export const WALL_Z = -0.2;
@@ -29,6 +30,8 @@ export function Room() {
   });
   const [sunlight] = useState(() => new Sunlight());
   const [target] = useState(() => new Object3D());
+  const skyRef = useRef<DirectionalLight>(null);
+  const sunRef = useRef<SpotLight>(null);
   const bench = useMemo(() => new RoundedBoxGeometry(60, 0.5, 5, 3, 0.07), []);
   const shapes = useMemo(
     () => ({
@@ -42,18 +45,27 @@ export function Room() {
     [],
   );
 
-  useFrame((state) => sunlight.draw(state.clock.elapsedTime));
+  useFrame((state) => {
+    sunlight.draw(state.clock.elapsedTime);
+    if (tableShadows.isOutdated && skyRef.current && sunRef.current) {
+      skyRef.current.shadow.needsUpdate = true;
+      sunRef.current.shadow.needsUpdate = true;
+      tableShadows.isOutdated = false;
+    }
+  });
 
   return (
     <group>
       <primitive object={target} position={[1.2, -0.9, 0]} />
       <hemisphereLight args={['#f4f8ff', '#c4c3b4', 1.55]} />
       <directionalLight
+        ref={skyRef}
+        shadow-autoUpdate={false}
         position={[-8, 9, 12]}
         intensity={0.95}
         color="#eef4ff"
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[quality.shadowSize, quality.shadowSize]}
         shadow-camera-left={-15}
         shadow-camera-right={15}
         shadow-camera-top={10}
@@ -64,6 +76,8 @@ export function Room() {
         shadow-radius={9}
       />
       <spotLight
+        ref={sunRef}
+        shadow-autoUpdate={false}
         target={target}
         position={[-15, 10, 19]}
         angle={0.46}
@@ -73,7 +87,7 @@ export function Room() {
         color="#ffe9c8"
         map={sunlight.texture}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[quality.shadowSize * 2, quality.shadowSize * 2]}
         shadow-camera-near={8}
         shadow-camera-far={48}
         shadow-bias={-0.0004}

@@ -1,6 +1,7 @@
 import { Color, MeshPhysicalMaterial, RepeatWrapping, TextureLoader, Vector3, Vector4 } from 'three';
 import type { Texture } from 'three';
 import type { Look, Surface } from '../data/looks';
+import { quality } from './quality';
 
 const loader = new TextureLoader();
 const cache = new Map<string, Texture>();
@@ -11,7 +12,7 @@ function loadSurface(name: string): Texture {
     texture = loader.load(`${import.meta.env.BASE_URL}surfaces/${name}.webp`);
     texture.wrapS = RepeatWrapping;
     texture.wrapT = RepeatWrapping;
-    texture.anisotropy = 8;
+    texture.anisotropy = quality.textureSharpness;
     cache.set(name, texture);
   }
   return texture;
@@ -46,7 +47,7 @@ export interface SurfaceUniforms {
 export class SurfaceMaterial extends MeshPhysicalMaterial {
   uniforms: SurfaceUniforms;
 
-  constructor(look: Look, scale: number) {
+  constructor(look: Look, scale: number, isSimple = false) {
     super({
       color: new Color(look.color[0], look.color[1], look.color[2]),
       metalness: look.isMetal ? 1 : 0,
@@ -77,15 +78,16 @@ export class SurfaceMaterial extends MeshPhysicalMaterial {
       uRipple: { value: new Vector4(0, 1, 0, 0) },
       uTime: { value: 0 },
     };
-    this.customProgramCacheKey = () => `surface-${look.hasRainbow}-${look.isMetal}-${look.surface === 'glassy'}`;
+    this.customProgramCacheKey = () => `surface-${isSimple}-${look.hasRainbow}-${look.isMetal}-${look.surface === 'glassy'}`;
     this.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, this.uniforms);
+      const head = isSimple ? `#define SIMPLE\n${fragmentHead}` : fragmentHead;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${vertexHead}`)
         .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${vertexNormal}`)
         .replace('#include <begin_vertex>', `vec3 transformed = shapedPosition;\n vWaveNormal = shapedNormal;`);
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\n${fragmentHead}`)
+        .replace('#include <common>', `#include <common>\n${head}`)
         .replace('#include <color_fragment>', `#include <color_fragment>\n${fragmentColor}`)
         .replace('#include <roughnessmap_fragment>', fragmentRoughness)
         .replace('#include <normal_fragment_maps>', fragmentNormal)
@@ -180,7 +182,11 @@ const fragmentColor = /* glsl */ `
   vec3 sides = sideWeights(normalize(vRestNormal));
   vec3 spot = vRest * uScale;
   vec3 detail = lookUp(uDetailMap, spot, sides);
-  vec3 micro = lookUp(uDetailMap, spot * 5.7 + 0.37, sides);
+  #ifdef SIMPLE
+    vec3 micro = detail;
+  #else
+    vec3 micro = lookUp(uDetailMap, spot * 5.7 + 0.37, sides);
+  #endif
   if (uDissolve > 0.001) {
     float threshold = detail.r * 0.55 + micro.r * 0.45;
     if (threshold < uDissolve * 1.15 - 0.05) discard;
@@ -200,7 +206,11 @@ const fragmentRoughness = /* glsl */ `
 `;
 
 const fragmentNormal = /* glsl */ `
-  vec3 bend = lookUpNormal(spot, sides) + lookUpNormal(spot * 5.7 + 0.37, sides) * 0.5;
+  #ifdef SIMPLE
+    vec3 bend = lookUpNormal(spot, sides) * 1.12;
+  #else
+    vec3 bend = lookUpNormal(spot, sides) + lookUpNormal(spot * 5.7 + 0.37, sides) * 0.5;
+  #endif
   vec3 shaped = normalize(normalize(vWaveNormal) + bend * uBump * 0.62 * solid * (1.0 - uPaintAmount * 0.75));
   normal = normalize(normalMatrix * shaped) * faceDirection;
 `;

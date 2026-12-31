@@ -7,8 +7,7 @@ import { useAppStore } from '../store';
 import type { ChemicalElement } from '../types';
 import { STAGE_Z } from './layout';
 import { approach, pointer } from './pointer';
-
-const COUNT = 42000;
+import { quality } from './quality';
 
 export function ElectronCloud({ element, isVisible }: { element: ChemicalElement; isVisible: boolean }) {
   const subshell = useAppStore((state) => state.subshell);
@@ -21,7 +20,7 @@ function Dots({ element, only, isVisible }: { element: ChemicalElement; only: st
   const presence = useRef(0);
 
   const { positions, colors } = useMemo(() => {
-    const cloud = createCloud(element.number, element.fullConfiguration, only, COUNT);
+    const cloud = createCloud(element.number, element.fullConfiguration, only, quality.electronDots);
     const palette = shellColors.map((hex) => new Color(hex));
     const newColors = new Float32Array(cloud.points.length);
     cloud.shells.forEach((shell, index) => {
@@ -70,6 +69,7 @@ function Dots({ element, only, isVisible }: { element: ChemicalElement; only: st
 }
 
 const vertexShader = /* glsl */ `
+  #define POWER ${quality.electronPower.toFixed(2)}
   uniform float uPresence, uTime, uHeight, uSingle;
   uniform vec3 uRayStart, uRay;
   varying vec3 vColor;
@@ -88,7 +88,7 @@ const vertexShader = /* glsl */ `
     vec4 seen = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * seen;
     gl_PointSize = clamp((0.011 + seed * 0.008) * uHeight / -seen.z, 1.0, 26.0);
-    vAlpha = arrive * blink * mix(clamp(distance0 * 1.5 + 0.12, 0.0, 1.0), 0.8, uSingle) * 0.62;
+    vAlpha = arrive * blink * mix(clamp(distance0 * 1.5 + 0.12, 0.0, 1.0), 0.8, uSingle) * 0.62 * POWER;
   }
 `;
 
