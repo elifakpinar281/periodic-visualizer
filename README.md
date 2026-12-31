@@ -1,5 +1,5 @@
 # Periodic Visualizer
-**[Open the website](https://periodic-visualizer.elif-akpnr28.workers.dev)**
+**[Open the website](https://periodicvisualizer.com)**
 Periodic Visualizer is an interactive 3D periodic table that runs in the browser. It shows all 118 elements in a chemistry laboratory. You can pick up an element, look at it from all sides and learn how it behaves.
 I built this project because I believe that visual experiences make complex concepts easier to understand.
 
