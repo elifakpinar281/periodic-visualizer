@@ -1,11 +1,11 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
 import { findElement } from '../data/elements';
 import { CameraRig } from './CameraRig';
 import { Effects } from './Effects';
-import { quality } from './quality';
+import { quality, speed } from './quality';
 import { WALL_COLOR } from './Room';
 import { Stage } from './Stage';
 import { Studio } from './Studio';
@@ -14,6 +14,17 @@ import { Table } from './Table';
 export function Scene() {
   const [shown, setShown] = useState<string | null>(null);
   const [sharpness, setSharpness] = useState(quality.maxSharpness);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsLoaded(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const saveWork = () => {
+    speed.isSlow = true;
+    setSharpness(quality.minSharpness);
+  };
 
   return (
     <Canvas
@@ -23,7 +34,7 @@ export function Scene() {
       gl={{ antialias: false, toneMapping: NeutralToneMapping, toneMappingExposure: 0.95 }}
       onCreated={({ gl }) => gl.domElement.setAttribute('aria-label', '3D view of the elements')}
     >
-      <PerformanceMonitor onDecline={() => setSharpness((value) => Math.max(value * 0.8, quality.minSharpness))} />
+      {isLoaded && <PerformanceMonitor onDecline={saveWork} />}
       <color key={shown ?? 'table'} attach="background" args={[WALL_COLOR]} />
       {shown !== null && <fog key={shown} attach="fog" args={[WALL_COLOR, 8, 24]} />}
       <CameraRig onArrive={setShown} />

@@ -38,6 +38,12 @@ export function AboutDialog() {
               LinkedIn
             </a>
           </li>
+          <li>
+            <a href="https://github.com/elifakpinar281/periodic-visualizer" target="_blank" rel="noreferrer">
+              <Icon name="code" />
+              GitHub
+            </a>
+          </li>
           {donationUrl !== '' && (
             <li>
               <a href={donationUrl} target="_blank" rel="noreferrer">

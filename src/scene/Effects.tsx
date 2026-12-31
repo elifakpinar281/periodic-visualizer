@@ -7,7 +7,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { curtain } from './pointer';
-import { quality } from './quality';
+import { useAppStore } from '../store';
+import { quality, speed } from './quality';
 
 const lensShader = {
   uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uCurtain: { value: 1 } },
@@ -65,6 +66,7 @@ export function Effects() {
       composer.setPixelRatio(state.gl.getPixelRatio());
       bloom.setSize((size.width * state.gl.getPixelRatio()) / 2, (size.height * state.gl.getPixelRatio()) / 2);
     }
+    bloom.enabled = !speed.isSlow || useAppStore.getState().selected !== null;
     lens.uniforms.uTime.value = state.clock.elapsedTime % 10;
     lens.uniforms.uCurtain.value = curtain.value;
     composer.render(delta);
