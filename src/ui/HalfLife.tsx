@@ -15,7 +15,7 @@ function rollMoments(): number[] {
 
 export function HalfLife({ halfLife }: { halfLife: number }) {
   const [moments, setMoments] = useState(rollMoments);
-  const [time, setTime] = useState(0); // in half-lives
+  const [time, setTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const left = moments.filter((moment) => moment > time).length;
 

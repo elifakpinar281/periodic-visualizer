@@ -44,7 +44,7 @@ export interface Atom {
 
 export interface Structure {
   atoms: Atom[];
-  bonds: [number, number][]; // two indexes into "atoms"
+  bonds: [number, number][];
   cell: { center: Position; size: Position } | null;
 }
 

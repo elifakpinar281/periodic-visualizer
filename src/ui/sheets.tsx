@@ -326,8 +326,8 @@ const things: [number, string][] = [
 
 export function WeightSheet({ element }: Props) {
   const { density, crust, heatConductivity } = element;
-  const [edge, setEdge] = useState(10); // cm
-  const mass = density === null ? null : (density * edge ** 3) / 1000; // kg
+  const [edge, setEdge] = useState(10);
+  const mass = density === null ? null : (density * edge ** 3) / 1000;
   const similar = [...things].sort((a, b) => Math.abs(Math.log(a[0] / (mass ?? 1))) - Math.abs(Math.log(b[0] / (mass ?? 1))))[0][1];
   return (
     <>

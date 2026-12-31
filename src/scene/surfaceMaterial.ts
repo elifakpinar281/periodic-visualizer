@@ -180,7 +180,7 @@ const fragmentColor = /* glsl */ `
   vec3 sides = sideWeights(normalize(vRestNormal));
   vec3 spot = vRest * uScale;
   vec3 detail = lookUp(uDetailMap, spot, sides);
-  vec3 micro = lookUp(uDetailMap, spot * 5.7 + 0.37, sides); // finer copy, visible when you zoom in
+  vec3 micro = lookUp(uDetailMap, spot * 5.7 + 0.37, sides);
   if (uDissolve > 0.001) {
     float threshold = detail.r * 0.55 + micro.r * 0.45;
     if (threshold < uDissolve * 1.15 - 0.05) discard;

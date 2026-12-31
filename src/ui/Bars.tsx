@@ -3,7 +3,7 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 
 interface BarsProps {
   values: (number | null)[];
-  own: number; // index of the bar that is marked
+  own: number;
   isLog: boolean;
   label: string;
   describe: (index: number) => string;

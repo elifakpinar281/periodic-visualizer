@@ -208,7 +208,7 @@ export function CameraRig({ onArrive }: { onArrive: (symbol: string | null) => v
       state.angle = approach(state.angle, pointer.screen.x * tilt, 3, delta);
       state.height = approach(state.height, pointer.screen.y * tilt * 0.7, 3, delta);
       const openShift = Math.min(state.distance / fit, 1);
-      const middle = state.y - 0.75 * openShift * openShift; // makes room for the workbench
+      const middle = state.y - 0.75 * openShift * openShift;
       camera.position.set(state.x + state.angle, middle + state.height, state.distance);
       camera.lookAt(state.x, middle, 0);
       const goalShift = isSmall ? 0 : ((isLessonOpen ? SHEET_WIDTH : -(NOTE_WIDTH + 10)) / 2) * openShift;
@@ -218,7 +218,7 @@ export function CameraRig({ onArrive }: { onArrive: (symbol: string | null) => v
       if (!reducedMotion) {
         state.goalAngle += delta * 0.045;
       }
-      const freeWidth = width - SHEET_WIDTH - TABS_WIDTH; // space next to the papers
+      const freeWidth = width - SHEET_WIDTH - TABS_WIDTH;
       const goal = views[sheet][0] * state.zoom * (isSmall ? 1.35 : Math.min(Math.max((640 / freeWidth) * (height / 768), 1), 1.75));
       state.distance = approach(state.distance, goal, 2.4, delta);
       state.angle = approach(state.angle, state.goalAngle, 3.2, delta);

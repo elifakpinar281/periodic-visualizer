@@ -105,7 +105,7 @@ export function Nucleus({ element, isotope, isVisible }: { element: ChemicalElem
     since.current += Math.min(delta, 0.05);
     const time = since.current;
     const isDecaying = !isStable && time < SECONDS;
-    const back = Math.min(Math.max((time - SECONDS + 0.6) / 0.6, 0), 1); // everything returns at the end
+    const back = Math.min(Math.max((time - SECONDS + 0.6) / 0.6, 0), 1); 
     const shake = Math.max(1 - time / 0.9, 0) * (isStable ? 0.5 : 0.25);
     const clock = state.clock.elapsedTime;
     const color = new Color();
@@ -150,7 +150,7 @@ export function Nucleus({ element, isotope, isVisible }: { element: ChemicalElem
       const mode = isotope.decay ?? '';
       particle.visible = isDecaying && changing >= 0 && ['B-', '2B-', 'B+', 'EC'].includes(mode);
       if (particle.visible) {
-        const way = mode === 'EC' ? Math.max(1 - time * 1.4, 0) * 3 : time * 7; // caught or thrown out
+        const way = mode === 'EC' ? Math.max(1 - time * 1.4, 0) * 3 : time * 7;
         particle.position.copy(balls[changing]).normalize().multiplyScalar(reach * (1 + way * 0.45));
         particle.visible = mode !== 'EC' || time < 0.72;
       }

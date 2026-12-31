@@ -162,7 +162,7 @@ function createHopper(seed: number): BufferGeometry {
         const height = 1 - level * 0.085 - random() * 0.012;
         for (let side = 0; side < 4; side++) {
           if (level > 3 && (side + axis + level) % 7 === 0) {
-            continue; // real crystals have gaps
+            continue;
           }
           const piece = new BoxGeometry(outer * 2 - bar * (side % 2) * 2, 0.16, bar);
           piece.translate(0, height - 0.08, outer - bar / 2);

@@ -46,7 +46,7 @@ export function Filings() {
       const outward = filing.place.clone().setY(0).normalize();
       field.copy(outward).multiplyScalar(3 * axis.current.dot(outward)).sub(axis.current);
       const distance = filing.place.length();
-      field.y = Math.abs(axis.current.dot(outward)) * 2.2 * Math.max(1.75 - distance, 0); // they stand up near the poles
+      field.y = Math.abs(axis.current.dot(outward)) * 2.2 * Math.max(1.75 - distance, 0);
       filing.direction.lerp(field.normalize(), 1 - Math.exp(-7 * delta)).normalize();
       helper.position.copy(filing.place);
       helper.position.y += filing.direction.y * 0.045 * filing.size;

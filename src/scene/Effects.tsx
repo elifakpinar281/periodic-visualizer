@@ -29,7 +29,7 @@ const lensShader = {
         texture2D(tDiffuse, vUv - fromMiddle * split).b);
       color *= 1.0 - dot(fromMiddle, fromMiddle) * 0.26;
       color += (hash(vUv * 900.0) - 0.5) * 0.018;
-      color = mix(color, vec3(0.702, 0.737, 0.694), uCurtain); // the colour of the wall
+      color = mix(color, vec3(0.702, 0.737, 0.694), uCurtain);
       gl_FragColor = vec4(color, 1.0);
     }
   `,

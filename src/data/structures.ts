@@ -39,7 +39,7 @@ export function getElementStructure(symbol: string): OwnStructure | null {
     return { structure: createCrystal(symbol, crystal), isGas: false };
   }
   if (GASES.includes(symbol)) {
-    const isSingle = structures[`element-${symbol}`] === undefined; // noble gases do not form molecules
+    const isSingle = structures[`element-${symbol}`] === undefined;
     const molecule: Structure = isSingle
       ? { atoms: [{ symbol, position: [0, 0, 0] }], bonds: [], cell: null }
       : findStructure(`element-${symbol}`);
